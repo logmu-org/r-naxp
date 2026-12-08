@@ -21,3 +21,7 @@ License, Version 2.0:
 
   Copyright 2026 Tim Gordon
   Licensed under the Apache License, Version 2.0.
+
+The logo file man/figures/logo.svg and the files in pkgdown/favicon/ are Copyright
+2026 Tim Gordon, all rights reserved. They are not covered by the Apache License,
+Version 2.0. See the trade marks section of README.md for what you may do with them.
