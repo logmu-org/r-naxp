@@ -50,9 +50,17 @@
 #' Subsetting, [rep()], [rev()], [unique()] and [sort()] return `naxp_encoded`
 #' vectors with the same naxp. [split()] returns a list of `naxp_encoded`
 #' vectors, again with the same naxp. Indexing out of range or with `NA` gives
-#' 0. A `naxp_encoded` vector can be a data frame column. [order()] and
+#' 0. [as.list()] gives a list of single values that keep the naxp, so functions
+#' called by [lapply()], [sapply()] and [vapply()] can use it. A `for` loop, in
+#' contrast, gives the bare encoded values, so loop over `seq_along(x)` and use
+#' `x[[i]]` instead.
+#'
+#' A `naxp_encoded` vector can be a data frame column. [order()] and
 #' [match()] return integer indices, and [table()] counts each distinct value,
 #' labelled with its text, excluding 0.
+#'
+#' [summary()] counts the valid values, the invalid ones (i.e. 0) and the
+#' distinct valid ones, including for a column in the summary of a data frame.
 #'
 #' Assigning into a `naxp_encoded` vector accepts
 #' - another `naxp_encoded` vector with the same naxp,
@@ -70,8 +78,22 @@
 #' encoded first, or with numbers as underlying values, so `x == 0` finds the
 #' invalid text.
 #'
+#' `%in%` and [match()] also compare encoded values, but they do *not* encode
+#' text first, so **text never matches and there is no error**. The same applies
+#' to functions that use them, such as [merge()]. Encode the text yourself, using
+#' the vector to supply the naxp: `x %in% naxp_encode(text, x)`.
+#'
+#' Invalid text is always 0, and 0 equals 0, as it does in every naxp library.
+#' This means that comparing with text that is itself invalid, such as a mistyped
+#' postcode, finds the invalid values.
+#'
 #' [sort()] and [order()] sort by encoded value, but arithmetic, `<`, `>` and
-#' summaries such as [max()] raise errors.
+#' summaries such as [max()], [mean()] and [median()] raise errors, as does
+#' [diff()].
+#' [is.numeric()] is `FALSE`, as it is for a factor or a `Date`.
+#'
+#' Beware that [var()] and [sd()] do *not* raise errors, and their results are
+#' meaningless.
 #'
 #' @seealso [naxp_encode()] to create a `naxp_encoded` vector from text and a
 #'   naxp.
@@ -88,6 +110,11 @@
 #' is.na(postcodes)
 #'
 #' postcodes == "1012 AB"
+#'
+#' # %in% does not encode text, so encode it first
+#' postcodes %in% c("1012AB", "1234 AB") # always FALSE
+#' postcodes %in% naxp_encode(c("1012AB", "1234 AB"), postcodes)
+#'
 #' postcodes[2:3]
 #' postcodes[3] <- "1012 AB"
 #' postcodes
@@ -239,6 +266,18 @@ as.character.naxp_encoded <- function(x, ...) {
   text
 }
 
+# lapply() and its relatives call as.list(), so this is what keeps the naxp on
+# each element they pass on.
+#' @export
+as.list.naxp_encoded <- function(x, ...) {
+  lapply(bare_values(x), new_naxp_encoded, naxp = attr(x, "naxp"))
+}
+
+#' @export
+is.numeric.naxp_encoded <- function(x) {
+  FALSE
+}
+
 #' @export
 is.na.naxp_encoded <- function(x) {
   bare_values(x) == 0
@@ -362,6 +401,45 @@ Summary.naxp_encoded <- function(..., na.rm = FALSE) {
   raise(
     sprintf("`%s()` is not defined for naxp_encoded values. Use as.numeric() for the underlying values.", .Generic),
     sys.call()
+  )
+}
+
+# mean(), median() and diff() are not part of the Summary group.
+#' @export
+mean.naxp_encoded <- function(x, ...) {
+  raise(
+    "`mean()` is not defined for naxp_encoded values. Use as.numeric() for the underlying values.",
+    sys.call()
+  )
+}
+
+#' @importFrom stats median
+#' @export
+median.naxp_encoded <- function(x, na.rm = FALSE, ...) {
+  raise(
+    "`median()` is not defined for naxp_encoded values. Use as.numeric() for the underlying values.",
+    sys.call()
+  )
+}
+
+#' @export
+diff.naxp_encoded <- function(x, ...) {
+  raise(
+    "`diff()` is not defined for naxp_encoded values. Use as.numeric() for the underlying values.",
+    sys.call()
+  )
+}
+
+# Nor is summary() part of the Summary group. Takes and ignores the arguments that
+# summary.data.frame() passes on.
+#' @export
+summary.naxp_encoded <- function(object, ...) {
+  values <- bare_values(object)
+  valid <- values[values != 0]
+  c(
+    Valid = length(valid),
+    Invalid = length(values) - length(valid),
+    Distinct = length(unique(valid))
   )
 }
 

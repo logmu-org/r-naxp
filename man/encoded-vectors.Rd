@@ -48,9 +48,17 @@ Use \code{\link[=as.integer]{as.integer()}} or \code{\link[=as.numeric]{as.numer
 Subsetting, \code{\link[=rep]{rep()}}, \code{\link[=rev]{rev()}}, \code{\link[=unique]{unique()}} and \code{\link[=sort]{sort()}} return \code{naxp_encoded}
 vectors with the same naxp. \code{\link[=split]{split()}} returns a list of \code{naxp_encoded}
 vectors, again with the same naxp. Indexing out of range or with \code{NA} gives
-0. A \code{naxp_encoded} vector can be a data frame column. \code{\link[=order]{order()}} and
+0. \code{\link[=as.list]{as.list()}} gives a list of single values that keep the naxp, so functions
+called by \code{\link[=lapply]{lapply()}}, \code{\link[=sapply]{sapply()}} and \code{\link[=vapply]{vapply()}} can use it. A \code{for} loop, in
+contrast, gives the bare encoded values, so loop over \code{seq_along(x)} and use
+\code{x[[i]]} instead.
+
+A \code{naxp_encoded} vector can be a data frame column. \code{\link[=order]{order()}} and
 \code{\link[=match]{match()}} return integer indices, and \code{\link[=table]{table()}} counts each distinct value,
 labelled with its text, excluding 0.
+
+\code{\link[=summary]{summary()}} counts the valid values, the invalid ones (i.e. 0) and the
+distinct valid ones, including for a column in the summary of a data frame.
 
 Assigning into a \code{naxp_encoded} vector accepts
 \itemize{
@@ -70,8 +78,22 @@ Encoded values are compared only for equality. \code{==} and \code{!=} compare a
 encoded first, or with numbers as underlying values, so \code{x == 0} finds the
 invalid text.
 
+\code{\%in\%} and \code{\link[=match]{match()}} also compare encoded values, but they do \emph{not} encode
+text first, so \strong{text never matches and there is no error}. The same applies
+to functions that use them, such as \code{\link[=merge]{merge()}}. Encode the text yourself, using
+the vector to supply the naxp: \code{x \%in\% naxp_encode(text, x)}.
+
+Invalid text is always 0, and 0 equals 0, as it does in every naxp library.
+This means that comparing with text that is itself invalid, such as a mistyped
+postcode, finds the invalid values.
+
 \code{\link[=sort]{sort()}} and \code{\link[=order]{order()}} sort by encoded value, but arithmetic, \code{<}, \code{>} and
-summaries such as \code{\link[=max]{max()}} raise errors.
+summaries such as \code{\link[=max]{max()}}, \code{\link[=mean]{mean()}} and \code{\link[=median]{median()}} raise errors, as does
+\code{\link[=diff]{diff()}}.
+\code{\link[=is.numeric]{is.numeric()}} is \code{FALSE}, as it is for a factor or a \code{Date}.
+
+Beware that \code{\link[=var]{var()}} and \code{\link[=sd]{sd()}} do \emph{not} raise errors, and their results are
+meaningless.
 }
 
 \examples{
@@ -83,6 +105,11 @@ as.integer(postcodes)
 is.na(postcodes)
 
 postcodes == "1012 AB"
+
+# \%in\% does not encode text, so encode it first
+postcodes \%in\% c("1012AB", "1234 AB") # always FALSE
+postcodes \%in\% naxp_encode(c("1012AB", "1234 AB"), postcodes)
+
 postcodes[2:3]
 postcodes[3] <- "1012 AB"
 postcodes

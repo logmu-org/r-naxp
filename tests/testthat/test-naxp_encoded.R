@@ -122,7 +122,40 @@ test_that("arithmetic, ordering operators and summaries are errors", {
   expect_error(!codes, "`!` is not defined")
   expect_error(max(codes), "`max\\(\\)` is not defined")
   expect_error(sum(codes), "`sum\\(\\)` is not defined")
+  expect_error(mean(codes), "`mean\\(\\)` is not defined")
+  expect_error(median(codes), "`median\\(\\)` is not defined")
+  expect_error(median(codes[1]), "`median\\(\\)` is not defined")
+  expect_error(diff(codes), "`diff\\(\\)` is not defined")
   expect_error(abs(codes), "`abs\\(\\)` is not defined")
+})
+
+test_that("a naxp_encoded vector is not numeric, though its values are", {
+  for (codes in list(codes_of("1012AB"), naxp_encode("A", "\\A | \\9{10}"))) {
+    expect_false(is.numeric(codes))
+    expect_true(is.numeric(as.numeric(codes)))
+  }
+})
+
+test_that("as.list() and lapply() keep the class and naxp of each element", {
+  codes <- codes_of(c(a = "1012AB", b = "junk"))
+  expect_identical(as.list(codes), list(a = codes_of("1012AB"), b = codes_of("junk")))
+  expect_length(as.list(codes_of(character())), 0L)
+  expect_identical(sapply(codes, as.character), c(a = "1012 AB", b = NA))
+  expect_identical(vapply(codes, function(code) code == "1012AB", NA), c(a = TRUE, b = FALSE))
+  expect_identical(vapply(codes, is.na, NA), c(a = FALSE, b = TRUE))
+  expect_identical(Filter(function(code) code == "1012AB", codes), codes[1])
+  expect_identical(do.call(c, unname(as.list(codes))), unname(codes))
+})
+
+test_that("summary() counts valid, invalid and distinct values", {
+  codes <- codes_of(c("1012AB", "1012 AB", "9999ZZ", "junk", NA))
+  expect_identical(summary(codes), c(Valid = 3L, Invalid = 2L, Distinct = 2L))
+  expect_identical(summary(codes[0]), c(Valid = 0L, Invalid = 0L, Distinct = 0L))
+
+  column <- summary(data.frame(postcode = codes, id = 1:5))[, 1]
+  expect_match(column[1], "Valid.*3")
+  expect_match(column[2], "Invalid.*2")
+  expect_match(column[3], "Distinct.*2")
 })
 
 test_that("sorting and ordering go by encoded value", {

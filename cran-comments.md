@@ -2,13 +2,18 @@
 
 ## Summary
 
-This release fixes a bug and adds `NA` handling for encoded vectors.
+This release fixes several bugs and adds `NA` handling for encoded vectors.
 
 - Indexing a `naxp_encoded` vector out of range or with `NA` stored `NA` in
   the vector, where an encoded value must be a whole number, with 0 standing
   for text that is not valid. It now stores 0.
 - `is.na()` and `anyNA()` report an encoded value of 0 as missing.
 - Assigning `NA` into a `naxp_encoded` vector stores 0.
+- `summary()` now works on a `naxp_encoded` vector, and on a data frame holding
+  one.
+- `as.list()`, and so `lapply()`, keeps the class and naxp of each element.
+- `is.numeric()` is `FALSE`, as for a factor or a `Date`.
+- `mean()`, `median()` and `diff()` are errors, as `max()` already was.
 
 The maintainer's email address has also changed.
 
@@ -20,17 +25,11 @@ The maintainer's email address has changed
 
 I can confirm the change from the old address.
 
-## Timing
-
-0.1.0 was published on 2026-11-03. I'm submitting this update sooner than
-usual because of the bug above: a `naxp_encoded` vector holding `NA` prints
-wrongly and gives `NA` in comparisons, and an ordinary data frame operation
-such as `df[c(1, NA), ]` produces one.
-
 ## Changes in behaviour
 
 `is.na()` on a `naxp_encoded` vector was `FALSE` everywhere and is now `TRUE`
-for an encoded value of 0. The package has no reverse dependencies.
+for an encoded value of 0. `is.numeric()` was `TRUE` and is now `FALSE`, and
+`mean()`, `median()` and `diff()` now raise errors. The package has no reverse dependencies.
 
 ## Test environments
 

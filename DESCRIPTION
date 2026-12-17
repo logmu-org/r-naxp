@@ -28,6 +28,8 @@ URL: https://naxp.org/, https://r-naxp.logmu.org/,
 BugReports: https://github.com/logmu-org/r-naxp/issues
 Depends:
     R (>= 4.1.0)
+Imports:
+    stats
 Suggests:
     jsonlite,
     knitr,
