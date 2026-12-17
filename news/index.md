@@ -12,6 +12,24 @@
   `x[i] <- NA` and `is.na(x) <- i` work.
 - Indexing a `naxp_encoded` vector out of range or with `NA` gives `0`,
   not `NA`.
+- [`summary()`](https://rdrr.io/r/base/summary.html) gives the number of
+  valid, invalid and distinct values in a `naxp_encoded` vector. It was
+  an error, as was [`summary()`](https://rdrr.io/r/base/summary.html) of
+  a data frame with a `naxp_encoded` column.
+- [`as.list()`](https://rdrr.io/r/base/list.html) keeps the naxp on each
+  element of a `naxp_encoded` vector, so
+  [`lapply()`](https://rdrr.io/r/base/lapply.html),
+  [`sapply()`](https://rdrr.io/r/base/lapply.html),
+  [`vapply()`](https://rdrr.io/r/base/lapply.html) and
+  [`Filter()`](https://rdrr.io/r/base/funprog.html) work. They passed on
+  bare numbers, so a comparison with text was always `FALSE`.
+- [`is.numeric()`](https://rdrr.io/r/base/numeric.html) is `FALSE` for a
+  `naxp_encoded` vector, as for a factor or a `Date`. It was `TRUE`.
+- [`mean()`](https://rdrr.io/r/base/mean.html) and
+  [`median()`](https://rdrr.io/r/stats/median.html) of a `naxp_encoded`
+  vector are errors, as [`max()`](https://rdrr.io/r/base/Extremes.html)
+  already was. So is [`diff()`](https://rdrr.io/r/base/diff.html), which
+  returned a corrupt vector with no naxp.
 
 ## naxp 0.1.0
 

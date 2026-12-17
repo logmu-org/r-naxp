@@ -47,6 +47,14 @@
 <code><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na()</a></code> and <code><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA()</a></code> report an encoded value of <code>0</code> as missing in a <code>naxp_encoded</code> vector. The stored value is still <code>0</code>, so <code><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric()</a></code>, <code><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases()</a></code> and functions built on vctrs, such as <code>tidyr::drop_na()</code>, still see <code>0</code>.</li>
 <li>Assigning <code>NA</code> into a <code>naxp_encoded</code> vector stores <code>0</code>, so <code>x[i] &lt;- NA</code> and <code>is.na(x) &lt;- i</code> work.</li>
 <li>Indexing a <code>naxp_encoded</code> vector out of range or with <code>NA</code> gives <code>0</code>, not <code>NA</code>.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> gives the number of valid, invalid and distinct values in a <code>naxp_encoded</code> vector. It was an error, as was <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of a data frame with a <code>naxp_encoded</code> column.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list()</a></code> keeps the naxp on each element of a <code>naxp_encoded</code> vector, so <code><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply()</a></code>, <code><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply()</a></code>, <code><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply()</a></code> and <code><a href="https://rdrr.io/r/base/funprog.html" class="external-link">Filter()</a></code> work. They passed on bare numbers, so a comparison with text was always <code>FALSE</code>.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/numeric.html" class="external-link">is.numeric()</a></code> is <code>FALSE</code> for a <code>naxp_encoded</code> vector, as for a factor or a <code>Date</code>. It was <code>TRUE</code>.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean()</a></code> and <code><a href="https://rdrr.io/r/stats/median.html" class="external-link">median()</a></code> of a <code>naxp_encoded</code> vector are errors, as <code><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max()</a></code> already was. So is <code><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff()</a></code>, which returned a corrupt vector with no naxp.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="naxp-010">naxp 0.1.0<a class="anchor" aria-label="anchor" href="#naxp-010"></a></h2><p class="text-muted">CRAN release: 2026-11-03</p>

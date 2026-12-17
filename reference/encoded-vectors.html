@@ -91,9 +91,15 @@ and <code>dplyr::coalesce()</code>, treat 0 as present.</p>
     <p>Subsetting, <code><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep()</a></code>, <code><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev()</a></code>, <code><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique()</a></code> and <code><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort()</a></code> return <code>naxp_encoded</code>
 vectors with the same naxp. <code><a href="https://rdrr.io/r/base/split.html" class="external-link">split()</a></code> returns a list of <code>naxp_encoded</code>
 vectors, again with the same naxp. Indexing out of range or with <code>NA</code> gives
-0. A <code>naxp_encoded</code> vector can be a data frame column. <code><a href="https://rdrr.io/r/base/order.html" class="external-link">order()</a></code> and
+0. <code><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list()</a></code> gives a list of single values that keep the naxp, so functions
+called by <code><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply()</a></code>, <code><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply()</a></code> and <code><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply()</a></code> can use it. A <code>for</code> loop, in
+contrast, gives the bare encoded values, so loop over <code>seq_along(x)</code> and use
+<code>x[[i]]</code> instead.</p>
+<p>A <code>naxp_encoded</code> vector can be a data frame column. <code><a href="https://rdrr.io/r/base/order.html" class="external-link">order()</a></code> and
 <code><a href="https://rdrr.io/r/base/match.html" class="external-link">match()</a></code> return integer indices, and <code><a href="https://rdrr.io/r/base/table.html" class="external-link">table()</a></code> counts each distinct value,
 labelled with its text, excluding 0.</p>
+<p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> counts the valid values, the invalid ones (i.e. 0) and the
+distinct valid ones, including for a column in the summary of a data frame.</p>
 <p>Assigning into a <code>naxp_encoded</code> vector accepts</p><ul><li><p>another <code>naxp_encoded</code> vector with the same naxp,</p></li>
 <li><p>text, which is encoded, or</p></li>
 <li><p><code>NA</code>, which is mapped to 0.</p></li>
@@ -106,8 +112,19 @@ labelled with its text, excluding 0.</p>
 <code>naxp_encoded</code> vector with one with the same naxp, with text, which is
 encoded first, or with numbers as underlying values, so <code>x == 0</code> finds the
 invalid text.</p>
+<p><code>%in%</code> and <code><a href="https://rdrr.io/r/base/match.html" class="external-link">match()</a></code> also compare encoded values, but they do <em>not</em> encode
+text first, so <strong>text never matches and there is no error</strong>. The same applies
+to functions that use them, such as <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code>. Encode the text yourself, using
+the vector to supply the naxp: <code>x %in% naxp_encode(text, x)</code>.</p>
+<p>Invalid text is always 0, and 0 equals 0, as it does in every naxp library.
+This means that comparing with text that is itself invalid, such as a mistyped
+postcode, finds the invalid values.</p>
 <p><code><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort()</a></code> and <code><a href="https://rdrr.io/r/base/order.html" class="external-link">order()</a></code> sort by encoded value, but arithmetic, <code>&lt;</code>, <code>&gt;</code> and
-summaries such as <code><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max()</a></code> raise errors.</p>
+summaries such as <code><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max()</a></code>, <code><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean()</a></code> and <code><a href="https://rdrr.io/r/stats/median.html" class="external-link">median()</a></code> raise errors, as does
+<code><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff()</a></code>.
+<code><a href="https://rdrr.io/r/base/numeric.html" class="external-link">is.numeric()</a></code> is <code>FALSE</code>, as it is for a factor or a <code>Date</code>.</p>
+<p>Beware that <code><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var()</a></code> and <code><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd()</a></code> do <em>not</em> raise errors, and their results are
+meaningless.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -132,6 +149,13 @@ underlying values.</p></div>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">postcodes</span> <span class="op">==</span> <span class="st">"1012 AB"</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1]  TRUE FALSE FALSE</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># %in% does not encode text, so encode it first</span></span></span>
+<span class="r-in"><span><span class="va">postcodes</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1012AB"</span>, <span class="st">"1234 AB"</span><span class="op">)</span> <span class="co"># always FALSE</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE FALSE FALSE</span>
+<span class="r-in"><span><span class="va">postcodes</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="naxp_encode.html">naxp_encode</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1012AB"</span>, <span class="st">"1234 AB"</span><span class="op">)</span>, <span class="va">postcodes</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1]  TRUE FALSE FALSE</span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">postcodes</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;naxp_encoded[2]&gt; \9\9\9\9 \s!! \A\A</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 9999 ZZ       &lt;invalid (0)&gt;</span>
